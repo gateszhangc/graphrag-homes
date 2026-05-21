@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GraphRAG — A modular graph-based Retrieval-Augmented Generation (RAG) system</title>
+  <meta name="title" content="GraphRAG — A modular graph-based Retrieval-Augmented Generation (RAG) system" />
+  <meta name="description" content="The GraphRAG project is a data pipeline and transformation suite that is designed to extract meaningful, structured data from unstructured text using the power of LLMs." />
+  <meta name="keywords" content="GraphRAG, RAG, Retrieval-Augmented Generation, knowledge graph, LLM, GPT, graph-based RAG, Microsoft GraphRAG, structured data extraction, NLP, AI" />
+  <meta name="author" content="Microsoft Research" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://graphrag.ai/" />
+  <meta property="og:title" content="GraphRAG — A modular graph-based Retrieval-Augmented Generation (RAG) system" />
+  <meta property="og:description" content="The GraphRAG project is a data pipeline and transformation suite that is designed to extract meaningful, structured data from unstructured text using the power of LLMs." />
+  <meta property="og:image" content="https://graphrag.ai/og-image.png" />
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content="https://graphrag.ai/" />
+  <meta property="twitter:title" content="GraphRAG — A modular graph-based Retrieval-Augmented Generation (RAG) system" />
+  <meta property="twitter:description" content="The GraphRAG project is a data pipeline and transformation suite that is designed to extract meaningful, structured data from unstructured text using the power of LLMs." />
+  <meta property="twitter:image" content="https://graphrag.ai/og-image.png" />
+  <link rel="canonical" href="https://graphrag.ai/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head><body>
+
+<style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg:#FAFAF9;--bg-card:#FFFFFF;--bg-muted:#F2F1EF;--text:#1A1A1A;--text-secondary:#6B6B6B;--text-muted:#9C9C9C;--border:#E6E4E0;--accent:#6C5CE7;--accent-hover:#5A4BD1;--accent-light:rgba(108,92,231,0.08);--font-sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;--font-mono:'JetBrains Mono','SF Mono','Fira Code',monospace;--max-width:1100px;--radius:10px;--radius-sm:6px}
+    html{font-size:16px;scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+    body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.6}
+    a{color:var(--accent);text-decoration:none;transition:color .2s}
+    a:hover{color:var(--accent-hover)}
+    img{max-width:100%;height:auto;display:block}
+    .container{max-width:var(--max-width);margin:0 auto;padding:0 24px}
+    h1,h2,h3,h4{font-weight:700;letter-spacing:-0.02em;line-height:1.2}
+    .text-mono{font-family:var(--font-mono);font-size:.875rem}
+    nav{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;max-width:var(--max-width);margin:0 auto;border-bottom:1px solid var(--border);position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;z-index:100;background:var(--bg)}
+    body{padding-top:73px}
+    .nav-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.125rem;color:var(--text)}
+    .nav-logo svg{width:32px;height:32px}
+    .nav-links{display:flex;align-items:center;gap:24px;list-style:none}
+    .nav-links a{font-size:.9rem;font-weight:500;color:var(--text-secondary);transition:color .2s}
+    .nav-links a:hover{color:var(--text)}
+    .nav-links .nav-cta{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;background:var(--text);color:#FFF;border-radius:999px;font-size:.875rem;font-weight:600;transition:opacity .2s}
+    .nav-links .nav-cta:hover{opacity:.85;color:#FFF}
+    .mobile-toggle{display:none;background:none;border:none;cursor:pointer;padding:4px;color:var(--text)}
+    .hero{padding:80px 24px 60px;text-align:center;max-width:720px;margin:0 auto}
+    .hero-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;background:var(--accent-light);color:var(--accent);border-radius:999px;font-size:.8125rem;font-weight:600;margin-bottom:24px}
+    .hero-logo{margin-bottom:32px;display:flex;justify-content:center}
+    .hero-logo svg{width:80px;height:80px}
+    .hero h1{font-size:3rem;font-weight:800;letter-spacing:-0.03em;margin-bottom:16px;line-height:1.15}
+    .hero h1 span{color:var(--accent)}
+    .hero p{font-size:1.125rem;color:var(--text-secondary);max-width:600px;margin:0 auto 32px;line-height:1.7}
+    .hero-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:999px;font-size:.9375rem;font-weight:600;cursor:pointer;transition:all .2s;border:none;text-decoration:none}
+    .btn-primary{background:var(--text);color:#FFF}
+    .btn-primary:hover{opacity:.85;color:#FFF}
+    .btn-secondary{background:var(--bg-card);color:var(--text);border:1px solid var(--border)}
+    .btn-secondary:hover{border-color:var(--text);color:var(--text)}
+    .hero-stats{display:flex;justify-content:center;gap:40px;margin-top:40px;padding-top:32px;border-top:1px solid var(--border)}
+    .hero-stat h3{font-size:1.25rem;margin-bottom:2px}
+    .hero-stat p{font-size:.8125rem;color:var(--text-muted);margin:0}
+    section{padding:72px 0}
+    .section-header{text-align:center;max-width:640px;margin:0 auto 48px}
+    .section-header h2{font-size:2rem;margin-bottom:12px}
+    .section-header p{color:var(--text-secondary);font-size:1rem}
+    .section-header .section-badge{display:inline-block;padding:4px 12px;background:var(--accent-light);color:var(--accent);border-radius:999px;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px}
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+    .card-grid-3{grid-template-columns:repeat(3,1fr)}
+    .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:box-shadow .2s}
+    .card:hover{box-shadow:0 2px 12px rgba(0,0,0,.04)}
+    .card-icon{width:40px;height:40px;border-radius:var(--radius-sm);background:var(--accent-light);display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:var(--accent)}
+    .card h3{font-size:1.0625rem;margin-bottom:8px}
+    .card p{font-size:.875rem;color:var(--text-secondary);line-height:1.6}
+    .steps{display:flex;flex-direction:column;gap:0;max-width:720px;margin:0 auto;position:relative}
+    .steps::before{content:'';position:absolute;left:20px;top:40px;bottom:40px;width:1px;background:var(--border)}
+    .step{display:flex;gap:20px;padding:20px 0;position:relative}
+    .step-number{width:40px;height:40px;border-radius:50%;background:var(--bg-card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.875rem;font-weight:700;flex-shrink:0;position:relative;z-index:1;color:var(--text)}
+    .step-content{padding-top:6px}
+    .step-content h3{font-size:1rem;margin-bottom:4px}
+    .step-content p{font-size:.875rem;color:var(--text-secondary);line-height:1.6}
+    .overview-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+    .overview-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px}
+    .overview-item h3{font-size:1rem;margin-bottom:8px}
+    .overview-item p{font-size:.875rem;color:var(--text-secondary);line-height:1.6}
+    .code-block{background:#1A1A1A;border-radius:var(--radius);padding:20px 24px;font-family:var(--font-mono);font-size:.8125rem;color:#E4E4E7;line-height:1.7;overflow-x:auto;max-width:640px;margin:0 auto}
+    .code-block .comment{color:#6B7280}
+    .quickstart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;max-width:640px;margin:24px auto 0}
+    .quickstart-step{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center}
+    .quickstart-step .step-label{display:inline-block;padding:2px 10px;background:var(--accent-light);color:var(--accent);border-radius:999px;font-size:.6875rem;font-weight:600;margin-bottom:8px}
+    .quickstart-step p{font-size:.8125rem;color:var(--text-secondary)}
+    .faq-list{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:0}
+    .faq-item{border-bottom:1px solid var(--border);padding:20px 0}
+    .faq-item:last-child{border-bottom:none}
+    .faq-item h3{font-size:1rem;margin-bottom:6px;cursor:pointer}
+    .faq-item p{font-size:.875rem;color:var(--text-secondary);line-height:1.6}
+    .sources-list{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+    .source-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .source-item p{font-size:.875rem;color:var(--text-secondary);line-height:1.5}
+    .source-item a{font-size:.8125rem;font-weight:600;white-space:nowrap;flex-shrink:0}
+    footer{border-top:1px solid var(--border);padding:32px 24px;text-align:center}
+    footer p{font-size:.8125rem;color:var(--text-muted)}
+    @media(max-width:768px){
+      .hero h1{font-size:2rem}
+      .hero p{font-size:1rem}
+      .hero-stats{gap:24px;flex-wrap:wrap}
+      .card-grid-3{grid-template-columns:1fr}
+      .overview-grid{grid-template-columns:1fr}
+      section{padding:48px 0}
+      .section-header h2{font-size:1.5rem}
+      .nav-links{display:none}
+      .nav-links.open{display:flex;flex-direction:column;position:fixed;top:57px;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--border);padding:16px 24px;gap:16px}
+      .mobile-toggle{display:block}
+    }
+    @media(max-width:480px){
+      .hero{padding:48px 16px 40px}
+      .hero h1{font-size:1.75rem}
+      .hero-actions{flex-direction:column;width:100%}
+      .hero-actions .btn{width:100%;justify-content:center}
+    }
+  </style>
+
+<!-- ===== Navigation ===== -->
+<nav>
+  <div class="nav-logo">
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="16" cy="10" r="2.5" fill="#6C5CE7"/>
+      <circle cx="10" cy="22" r="2.5" fill="currentColor"/>
+      <circle cx="22" cy="22" r="2.5" fill="currentColor"/>
+      <line x1="16" y1="12.5" x2="10" y2="19.5" stroke="#6C5CE7" stroke-width="1.5"/>
+      <line x1="16" y1="12.5" x2="22" y2="19.5" stroke="#6C5CE7" stroke-width="1.5"/>
+      <line x1="10" y1="22" x2="22" y2="22" stroke="#ccc" stroke-width="1"/>
+      <rect x="12" y="4" width="1.5" height="3" rx="0.75" fill="#6C5CE7" opacity="0.5"/>
+      <rect x="18.5" y="4" width="1.5" height="3" rx="0.75" fill="#6C5CE7" opacity="0.5"/>
+    </svg>
+    <span>GraphRAG</span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#how-it-works">How it works</a></li>
+    <li><a href="#quick-start">Quick start</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#sources">Sources</a></li>
+    <li><a href="https://github.com/microsoft/graphrag" class="nav-cta" target="_blank" rel="noopener">GitHub</a></li>
+  </ul>
+  <button class="mobile-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="Menu">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+    </svg>
+  </button>
+</nav>
+
+<!-- ===== Hero ===== -->
+<section class="hero">
+  <div class="hero-badge">Microsoft Research</div>
+  <div class="hero-logo">
+    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="40" cy="40" r="36" stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+      <circle cx="40" cy="24" r="6" fill="#6C5CE7"/>
+      <circle cx="24" cy="56" r="6" fill="currentColor"/>
+      <circle cx="56" cy="56" r="6" fill="currentColor"/>
+      <line x1="40" y1="30" x2="24" y2="50" stroke="#6C5CE7" stroke-width="2"/>
+      <line x1="40" y1="30" x2="56" y2="50" stroke="#6C5CE7" stroke-width="2"/>
+      <line x1="24" y1="56" x2="56" y2="56" stroke="#ccc" stroke-width="1.5"/>
+      <rect x="30" y="10" width="4" height="8" rx="2" fill="#6C5CE7" opacity="0.4"/>
+      <rect x="46" y="10" width="4" height="8" rx="2" fill="#6C5CE7" opacity="0.4"/>
+    </svg>
+  </div>
+  <h1>A modular graph-based<br><span>Retrieval-Augmented Generation</span> system</h1>
+  <p>The GraphRAG project is a data pipeline and transformation suite that is designed to extract meaningful, structured data from unstructured text using the power of LLMs.</p>
+  <div class="hero-actions">
+    <a href="https://mirofish.my/" class="btn btn-primary" target="_blank" rel="noopener">Get started</a>
+    <a href="https://github.com/microsoft/graphrag" class="btn btn-secondary" target="_blank" rel="noopener">View on GitHub</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <h3>33.1k</h3>
+      <p>GitHub stars</p>
+    </div>
+    <div class="hero-stat">
+      <h3>3.5k</h3>
+      <p>Forks</p>
+    </div>
+    <div class="hero-stat">
+      <h3>v3.0.9</h3>
+      <p>Latest release</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Overview ===== -->
+<section id="overview">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">Overview</div>
+      <h2>What makes GraphRAG different</h2>
+      <p>GraphRAG uses knowledge graph memory structures to enhance LLM outputs, moving beyond simple vector search to deliver richer, more connected answers.</p>
+    </div>
+    <div class="overview-grid">
+      <div class="overview-item">
+        <h3>Knowledge graph memory</h3>
+        <p>GraphRAG builds a structured knowledge graph from your unstructured text, creating entities, relationships, and communities that ground every LLM response in your data's natural structure.</p>
+      </div>
+      <div class="overview-item">
+        <h3>LLM-powered extraction</h3>
+        <p>Leverages the power of LLMs to extract meaningful, structured data from unstructured text. Entities, relationships, and claims are identified and connected automatically.</p>
+      </div>
+      <div class="overview-item">
+        <h3>Community detection and summarization</h3>
+        <p>Detects communities within the knowledge graph and generates community-level summaries, enabling the system to answer global, structural questions that span your entire dataset.</p>
+      </div>
+      <div class="overview-item">
+        <h3>Modular data pipeline</h3>
+        <p>The data pipeline and transformation suite is fully modular — each step from text chunking to graph construction to answer generation can be configured, extended, or replaced.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== How It Works ===== -->
+<section id="how-it-works">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">How it works</div>
+      <h2>The GraphRAG pipeline explained</h2>
+      <p>GraphRAG transforms raw text into a queryable knowledge graph through a sequence of well-defined stages, each powered by LLMs.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">01</div>
+        <div class="step-content">
+          <h3>Chunk source documents</h3>
+          <p>Raw text is split into manageable chunks. Each chunk preserves enough context for the LLM to extract entities, relationships, and claims with high fidelity.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">02</div>
+        <div class="step-content">
+          <h3>Extract entities and relationships</h3>
+          <p>An LLM reads each chunk and identifies entities (people, places, concepts), the relationships between them, and any claims or attributes attached to each entity.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">03</div>
+        <div class="step-content">
+          <h3>Build the knowledge graph</h3>
+          <p>Extracted entities and relationships are assembled into a knowledge graph. Co-references are resolved, duplicates merged, and the graph structure is persisted for querying.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">04</div>
+        <div class="step-content">
+          <h3>Detect and summarize communities</h3>
+          <p>Community detection algorithms identify clusters of closely connected entities. Each community is summarized by an LLM, producing structured reports that capture the themes and topics of that community.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">05</div>
+        <div class="step-content">
+          <h3>Answer questions with graph context</h3>
+          <p>When a query arrives, GraphRAG retrieves relevant graph context — entities, relationships, and community summaries — and feeds it to the LLM to produce grounded, context-rich answers.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Why It Matters ===== -->
+<section>
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">Why it matters</div>
+      <h2>GraphRAG turns unstructured text into structured insight</h2>
+      <p>Most RAG systems rely on flat vector search. GraphRAG adds a knowledge graph layer that captures the relationships between entities, enabling richer, more connected answers.</p>
+    </div>
+    <div class="card-grid card-grid-3">
+      <div class="card">
+        <div class="card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <h3>Global understanding</h3>
+        <p>Vector search finds similar passages. GraphRAG understands the connections between them, answering questions that require synthesizing information across your entire corpus.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+        <h3>Structured grounding</h3>
+        <p>Entities, relationships, and community summaries provide a structured foundation for LLM reasoning, reducing hallucination and improving answer quality.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </div>
+        <h3>Proven at scale</h3>
+        <p>Built by Microsoft Research, GraphRAG has been battle-tested on large document collections and is actively maintained with regular releases and community contributions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Deep Dive ===== -->
+<section>
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">Deep dive</div>
+      <h2>What Is GraphRAG? A graph-based approach to RAG</h2>
+      <p>A clear explanation of what GraphRAG is, who built it, how the pipeline works, and how it compares to traditional RAG approaches.</p>
+    </div>
+    <div class="card-grid" style="max-width:640px;margin:0 auto;">
+      <div class="card">
+        <p style="font-size:1rem;color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">GraphRAG is a modular graph-based Retrieval-Augmented Generation (RAG) system developed by Microsoft Research. Unlike conventional RAG systems that retrieve flat text chunks via vector similarity, GraphRAG first builds a knowledge graph from the source documents — identifying entities, their relationships, and community structures — and then uses that graph to ground LLM responses. This enables the system to answer global, structural, and multi-hop questions that standard RAG approaches struggle with.</p>
+        <a href="https://microsoft.github.io/graphrag/" target="_blank" rel="noopener">Read the full docs</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Quick Start ===== -->
+<section id="quick-start">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">Quick start</div>
+      <h2>How to go from reading about GraphRAG to running it</h2>
+      <p>The project assumes Python 3.10+ and an OpenAI-compatible LLM endpoint. If that matches your setup, this is the shortest path to a first index and query.</p>
+    </div>
+    <div class="code-block">
+      <span class="comment"># Install GraphRAG</span><br>
+      pip install graphrag<br><br>
+      <span class="comment"># Initialize project</span><br>
+      graphrag init --root ./my_project<br><br>
+      <span class="comment"># Build the knowledge graph index</span><br>
+      graphrag index --root ./my_project<br><br>
+      <span class="comment"># Ask a question</span><br>
+      graphrag query --root ./my_project --method global --query "What are the key themes in this data?"
+    </div>
+    <div class="quickstart-grid">
+      <div class="quickstart-step">
+        <div class="step-label">Step 1</div>
+        <p>Install the graphrag package via pip and run init to create your project structure.</p>
+      </div>
+      <div class="quickstart-step">
+        <div class="step-label">Step 2</div>
+        <p>Place your source documents in the input directory and run the index command.</p>
+      </div>
+      <div class="quickstart-step">
+        <div class="step-label">Step 3</div>
+        <p>Query your indexed data using global or local search methods.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section id="faq">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">FAQ</div>
+      <h2>The fastest answers to the questions people ask first</h2>
+      <p>Start here if you want to understand GraphRAG's key concepts, requirements, and limitations without reading the entire repo first.</p>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <h3>What is GraphRAG?</h3>
+        <p>GraphRAG is a modular graph-based Retrieval-Augmented Generation (RAG) system by Microsoft Research. It extracts entities and relationships from unstructured text to build a knowledge graph, then uses that graph to ground LLM responses for richer, more structured answers.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Who created GraphRAG?</h3>
+        <p>GraphRAG comes from Microsoft Research. The repo lives at microsoft/graphrag on GitHub and represents ongoing research into using knowledge graph memory structures to enhance LLM outputs.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How is GraphRAG different from normal RAG?</h3>
+        <p>Normal RAG retrieves flat text chunks via vector similarity. GraphRAG builds a knowledge graph with entities, relationships, and community summaries before retrieval, enabling it to answer global and multi-hop questions that standard RAG cannot handle.</p>
+      </div>
+      <div class="faq-item">
+        <h3>What do you need to run GraphRAG?</h3>
+        <p>GraphRAG requires Python 3.10+, an LLM provider (OpenAI API or compatible), and an embedding model. Indexing can be computationally expensive — start with small datasets and review the cost documentation before scaling.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Is GraphRAG free and open source?</h3>
+        <p>Yes, GraphRAG is open source under the MIT license. It is free to use, modify, and distribute. Note that the service is provided as a demonstration and is not an officially supported Microsoft offering.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Primary Sources ===== -->
+<section id="sources">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">Primary sources</div>
+      <h2>Every claim on this page is grounded in the repo</h2>
+      <p>All content here is sourced from the official GraphRAG repository, documentation, or published research so you can verify the details yourself.</p>
+    </div>
+    <div class="sources-list">
+      <div class="source-item">
+        <p>The source for the README, project structure, installation, and quick-start commands.</p>
+        <a href="https://github.com/microsoft/graphrag" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+      <div class="source-item">
+        <p>Where the README explains the data pipeline, configuration, indexing workflow, and query methods.</p>
+        <a href="https://microsoft.github.io/graphrag/" target="_blank" rel="noopener">Documentation</a>
+      </div>
+      <div class="source-item">
+        <p>The Microsoft Research Blog Post introducing the GraphRAG approach and its underlying research.</p>
+        <a href="https://www.microsoft.com/en-us/research/blog/graphrag-unlocking-llm-discovery-on-narrative-private-data/" target="_blank" rel="noopener">Research Blog</a>
+      </div>
+      <div class="source-item">
+        <p>The GraphRAG paper on Arxiv detailing the methodology, evaluation, and results.</p>
+        <a href="https://arxiv.org/abs/2404.16130" target="_blank" rel="noopener">Arxiv Paper</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="container">
+    <p>GraphRAG is a project by Microsoft Research. This site is an independent reference page and is not affiliated with or endorsed by Microsoft.</p>
+    <p style="margin-top:8px;">Data sourced from the <a href="https://github.com/microsoft/graphrag" target="_blank" rel="noopener">microsoft/graphrag</a> repository.</p>
+  </div>
+</footer>
+
+</body>
+</html>
